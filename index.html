@@ -21,6 +21,8 @@
             max-width: 600px;
             text-align: center;
             animation: fadeInPage 0.5s ease;
+            position: relative;
+            z-index: 20;
         }
 
         .page.active {
@@ -39,6 +41,8 @@
             justify-content: center;
             align-items: center;
             min-height: 400px;
+            position: relative;
+            z-index: 20;
         }
 
         .intro-text {
@@ -46,8 +50,13 @@
             font-size: 4rem;
             color: #ff69b4;
             margin-bottom: 30px;
-            text-shadow: 0 4px 8px rgba(255, 255, 255, 0.9), 3px 3px 6px rgba(255, 105, 180, 0.5);
+            text-shadow: 0 4px 8px rgba(255, 255, 255, 0.9), 3px 3px 6px rgba(255, 105, 180, 0.5), 0 0 20px rgba(255,255,255,0.95);
             animation: textBounce 1s ease;
+            position: relative;
+            z-index: 20;
+            background: rgba(255,255,255,0.35);
+            padding: 10px 20px;
+            border-radius: 20px;
         }
 
         @keyframes textBounce {
@@ -64,6 +73,8 @@
             margin-bottom: 40px;
             text-shadow: 0 2px 6px rgba(255, 255, 255, 0.9);
             font-weight: 600;
+            position: relative;
+            z-index: 20;
         }
 
         .next-btn {
@@ -79,6 +90,8 @@
             transition: all 0.3s ease;
             box-shadow: 0 10px 30px rgba(255, 20, 147, 0.4);
             animation: buttonPulse 2s ease-in-out infinite;
+            position: relative;
+            z-index: 20;
         }
 
         @keyframes buttonPulse {
@@ -98,12 +111,13 @@
         body {
             font-family: 'Quicksand', 'Segoe UI', sans-serif;
             background: linear-gradient(135deg, #ffeef8 0%, #ffe0f0 50%, #ffd4e5 100%);
-            min-height: 100vh;
+            height: 100vh;
+            max-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
             padding: 20px;
-            overflow-x: hidden;
+            overflow: hidden;
             position: relative;
         }
 
@@ -115,7 +129,7 @@
             width: 100%;
             text-align: center;
             position: relative;
-            z-index: 10;
+            z-index: 20;
         }
 
         h1 {
@@ -204,7 +218,7 @@
             font-size: 2rem;
             pointer-events: none !important;
             cursor: pointer;
-            z-index: 5;
+            z-index: 3;
             transition: all 0.3s ease;
             animation: float 4s ease-in-out infinite;
         }
@@ -315,49 +329,73 @@
 
         /* Responsive */
         @media (max-width: 600px) {
+            body {
+                padding: 10px;
+                align-items: center;
+            }
+
             .intro-text {
-                font-size: 2.5rem;
+                font-size: 2.2rem;
+                margin-bottom: 20px;
+                padding: 8px 16px;
             }
             
             .intro-subtext {
-                font-size: 1.1rem;
+                font-size: 1rem;
+                margin-bottom: 25px;
             }
             
             .next-btn {
-                padding: 16px 40px;
-                font-size: 1.1rem;
-                min-height: 52px;
-            }
-
-            h1 {
-                font-size: 1.8rem;
-            }
-
-            .card {
-                padding: 35px 25px;
-            }
-
-            .message {
-                font-size: 0.95rem;
-            }
-
-            button {
-                padding: 14px 20px;
-                font-size: 0.95rem;
+                padding: 14px 36px;
+                font-size: 1rem;
                 min-height: 48px;
             }
 
+            h1 {
+                font-size: 1.6rem;
+            }
+
+            .card {
+                padding: 20px 15px;
+            }
+
+            .message {
+                font-size: 0.88rem;
+                line-height: 1.5;
+                margin-bottom: 15px;
+            }
+
+            .message br {
+                display: none;
+            }
+
+            .message p {
+                margin-bottom: 6px;
+            }
+
+            button {
+                padding: 12px 18px;
+                font-size: 0.88rem;
+                min-height: 44px;
+            }
+
             .surprise-message {
-                font-size: 0.95rem;
-                padding: 15px;
+                font-size: 0.9rem;
+                padding: 12px;
+                margin-top: 12px;
             }
 
             .floating-element {
-                font-size: 1.3rem;
+                font-size: 1.1rem;
             }
 
             .bouquet, .bouquet-left {
-                font-size: 4rem;
+                font-size: 3.5rem;
+            }
+
+            .intro-page {
+                min-height: unset;
+                padding: 20px 0;
             }
 
             .clickable-heart,
@@ -1402,6 +1440,8 @@
             overflow: hidden;
             cursor: none;
             border: 3px solid #ff69b4;
+            touch-action: none;
+            user-select: none;
         }
 
         .game-heart {
@@ -1742,6 +1782,7 @@
             
             <div id="catchGameContainer" style="display: none;">
                 <div class="game-score">Score: <span id="catchScore">0</span></div>
+                <div style="font-size:0.8rem; color:#ff69b4; margin-bottom:6px; font-weight:600;">👆 Drag your finger to move the basket!</div>
                 <div class="catch-game" id="catchGame">
                     <div class="catcher">🧺</div>
                 </div>
@@ -2575,13 +2616,30 @@ window.addEventListener('click', function startMusic() {
             
             const catchGame = document.getElementById('catchGame');
             const catcher = catchGame.querySelector('.catcher');
+
+            function moveCatcher(clientX) {
+                const rect = catchGame.getBoundingClientRect();
+                const x = clientX - rect.left - 30;
+                catcher.style.left = Math.max(0, Math.min(x, rect.width - 60)) + 'px';
+            }
             
             // Move catcher with mouse
             catchGame.addEventListener('mousemove', (e) => {
-                const rect = catchGame.getBoundingClientRect();
-                const x = e.clientX - rect.left - 30;
-                catcher.style.left = Math.max(0, Math.min(x, rect.width - 60)) + 'px';
+                moveCatcher(e.clientX);
             });
+
+            // Move catcher with touch (drag finger)
+            catchGame.addEventListener('touchmove', (e) => {
+                e.preventDefault();
+                const touch = e.touches[0];
+                moveCatcher(touch.clientX);
+            }, { passive: false });
+
+            catchGame.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                const touch = e.touches[0];
+                moveCatcher(touch.clientX);
+            }, { passive: false });
 
             // Spawn hearts
             spawnGameHeart();
